@@ -704,6 +704,8 @@ function buildHtml({ now, weather, quote, darkMode, refreshSecs, black, reqBlack
 <body>
   <a class="help-link" href="${escapeHtml(helpHref)}">?</a>
 
+  <div style="margin-top:-20px;"></div>
+
   <div class="row">
     <div class="column${topRight ? " col1" : ""}" style="${topRight ? "" : "width:100%;text-align:center;"}">
       <span class="time">${use24h ? String(now.hour).padStart(2, "0") : now.hour12}:${now.minutePadded}</span>
@@ -712,7 +714,7 @@ function buildHtml({ now, weather, quote, darkMode, refreshSecs, black, reqBlack
     ${topRight ? `<div class="column col2"><p>${topRight}</p></div>` : ""}
   </div>
 
-  <div style="margin-top:-40px;"></div>
+  <div style="margin-top:-20px;"></div>
 
   <div class="section center">
     <span class="day">${escapeHtml(now.dayName)}, ${now.day}</span>
