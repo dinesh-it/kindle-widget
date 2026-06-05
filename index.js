@@ -410,6 +410,24 @@ function buildLandingHtml(baseUrl) {
         <tr><td><code>refresh</code></td><td>Auto-refresh interval in seconds (min 5)</td></tr>
       </table>
 
+      <h2>Kindle Setup Tips</h2>
+      <ul class="use-cases">
+        <li>
+          <b>Disable auto-sleep (older Kindles):</b> Open the search bar, type
+          <code>~ds</code> and press Search. The screen will flash once — auto-sleep
+          is now off. Type <code>~ds</code> again to re-enable it.
+        </li>
+        <li>
+          <b>Disable auto-sleep (Paperwhite 10th gen &amp; newer / firmware 5.12+):</b>
+          The <code>~ds</code> command may not work. Instead open the search bar and type
+          <code>;ReadingTimeGoal off</code> and press Search.
+        </li>
+        <li>
+          <b>Keep the browser open:</b> Navigate to the dashboard URL and leave the
+          Kindle on — the page auto-refreshes every ${CONFIG.refreshInterval} seconds.
+        </li>
+      </ul>
+
       <div class="cta">
         <a class="btn btn-primary" href="${escapeHtml(dashUrl)}">Open dashboard</a>
         <a class="btn btn-outline" href="https://github.com/dinesh-it/kindle-widget" target="_blank" rel="noopener">View on GitHub</a>
@@ -551,10 +569,12 @@ function buildHelpHtml(workerUrl) {
   <h2>Kindle Tips</h2>
   <ul>
     <li>
-      <b>Disable auto-sleep:</b> In the Kindle search bar type
-      <code>~ds</code> and press Search. The screen will flash — auto-sleep is off.
-      Type <code>~ds</code> again to re-enable it.
-      On newer firmware try <code>;ReadingTimeGoal off</code> instead.
+      <b>Disable auto-sleep (older Kindles):</b> Open the search bar, type
+      <code>~ds</code> and press Search. The screen will flash once — auto-sleep is
+      now disabled. Type <code>~ds</code> again to re-enable it.<br>
+      <b>Paperwhite 10th gen &amp; newer (firmware 5.12+):</b> The <code>~ds</code>
+      command may not work on these models. Open the search bar and type
+      <code>;ReadingTimeGoal off</code> and press Search instead.
     </li>
     <li>
       <b>Keep the browser open:</b> After navigating to the dashboard URL,
@@ -580,7 +600,7 @@ function buildHelpHtml(workerUrl) {
 
 // ─── Main HTML ───────────────────────────────────────────────────────────────
 
-function buildHtml({ now, weather, quote, darkMode, refreshSecs, black, reqBlack, userParams, localServices }) {
+function buildHtml({ now, weather, quote, darkMode, refreshSecs, black, reqBlack, userParams, localServices, use24h }) {
   const bg = (darkMode || black === "1") ? "black" : "white";
   const fg = (darkMode || black === "1") ? "white" : "black";
 
@@ -684,12 +704,10 @@ function buildHtml({ now, weather, quote, darkMode, refreshSecs, black, reqBlack
 <body>
   <a class="help-link" href="${escapeHtml(helpHref)}">?</a>
 
-  <div style="margin-top:-40px;"></div>
-
   <div class="row">
     <div class="column${topRight ? " col1" : ""}" style="${topRight ? "" : "width:100%;text-align:center;"}">
-      <span class="time">${now.hour12}:${now.minutePadded}</span>
-      <small>${now.ampm}</small>
+      <span class="time">${use24h ? String(now.hour).padStart(2, "0") : now.hour12}:${now.minutePadded}</span>
+      ${use24h ? "" : `<small>${now.ampm}</small>`}
     </div>
     ${topRight ? `<div class="column col2"><p>${topRight}</p></div>` : ""}
   </div>
@@ -751,6 +769,7 @@ export default {
     const units   = url.searchParams.get("units")   || CONFIG.weather.units;
     const quotesUrl = url.searchParams.get("quotes") || "";
     const refreshOverride = parseInt(url.searchParams.get("refresh") || "0") || 0;
+    const use24h  = url.searchParams.get("tf") === "24";
 
     // Collect only the params the user actually set (skip internal `black`)
     const userParams = {};
@@ -760,6 +779,7 @@ export default {
     if (url.searchParams.get("units"))   userParams.units   = units;
     if (url.searchParams.get("quotes"))  userParams.quotes  = quotesUrl;
     if (url.searchParams.get("refresh")) userParams.refresh = String(refreshOverride);
+    if (use24h)                          userParams.tf      = "24";
 
     // Validate timezone — fall back to config default if invalid
     let safeTz = CONFIG.timezone;
@@ -792,6 +812,7 @@ export default {
       black, reqBlack,
       userParams,
       localServices,
+      use24h,
     });
 
     return new Response(html, {
