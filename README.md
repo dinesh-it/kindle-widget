@@ -58,6 +58,8 @@ All parameters are optional. Set them once in the address bar — the page carri
 | `units` | `metric` (°C) or `imperial` (°F) | `metric` |
 | `quotes` | Raw text URL with one quote per line | Built-in list |
 | `refresh` | Auto-refresh interval in seconds | `60` |
+| `tf` | Set to `24` for a 24-hour clock | 12-hour |
+| `embed` | Set to `1` to show the dashboard in a non-Kindle browser | — |
 
 **Examples:**
 
@@ -68,17 +70,22 @@ https://kw.dineshdtech.in/?tz=America/New_York
 # Custom quotes from a GitHub Gist
 https://kw.dineshdtech.in/?quotes=https://gist.githubusercontent.com/you/abc/raw/quotes.txt
 
+# 24-hour clock
+https://kw.dineshdtech.in/?tf=24
+
 # Everything together
 https://kw.dineshdtech.in/?tz=Europe/Berlin&quotes=https://gist.githubusercontent.com/you/abc/raw/quotes.txt
 ```
 
 A `[?]` link in the top-right corner opens `/help` with the full parameter reference.
 
+> Desktop and phone browsers get a landing page with a live preview. Add `?embed=1` to open the dashboard itself.
+
 ---
 
 ## Features
 
-- Large clock with AM/PM indicator
+- Large clock — 12-hour with AM/PM, or 24-hour via `?tf=24`
 - Full month calendar — today highlighted, weekends shaded
 - Weather from OpenWeatherMap — optional, hidden gracefully when no key is set
 - Dark mode automatically activates at night
@@ -239,6 +246,7 @@ kindle-widget/
 ├── quotes.js         # Built-in quote list
 ├── Dockerfile        # Docker image definition
 ├── wrangler.toml     # Cloudflare Worker deployment config
+├── docs/             # README assets (screenshot)
 └── package.json      # npm scripts: local / dev / deploy
 ```
 
